@@ -11,6 +11,7 @@ export type {
   Message,
   MessageAttachment,
   MessageRole,
+  OutboundAttachment,
   SendMessageBody,
   SetAiStatusBody,
   StreamHeartbeatEvent,

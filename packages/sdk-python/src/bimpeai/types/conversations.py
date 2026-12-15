@@ -105,9 +105,19 @@ class SetAiStatusBody(TypedDict):
     is_ai_chat_paused: bool
 
 
+class OutboundAttachment(TypedDict):
+    type: Literal["image", "audio", "video", "document"]
+    url: str
+    caption: NotRequired[str]
+    filename: NotRequired[str]
+
+
 class SendMessageBody(TypedDict):
     message: str
     role: NotRequired[MessageRole]
+    # WhatsApp only, up to 10, with role "assistant" (a human reply while AI is
+    # paused) inside the 24-hour window. `message` may then be empty.
+    attachments: NotRequired[list[OutboundAttachment]]
 
 
 class ListMessagesQuery(TypedDict, total=False):

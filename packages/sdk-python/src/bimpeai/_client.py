@@ -24,6 +24,7 @@ from .resources.agents import Agents
 from .resources.calls import Calls
 from .resources.conversations import Conversations
 from .resources.phone_numbers import PhoneNumbers
+from .resources.webhooks import Webhooks
 from .resources.workflows import Workflows
 
 _WRITE_METHODS = frozenset({"POST", "PATCH", "PUT", "DELETE"})
@@ -54,6 +55,7 @@ class BimpeAI(BaseClient):
         self.conversations = Conversations(self)
         self.calls = Calls(self)
         self.phone_numbers = PhoneNumbers(self)
+        self.webhooks = Webhooks(self)
 
     def request(self, spec: RequestSpec) -> ApiResponse[Any]:
         url = self.build_url(spec.path)

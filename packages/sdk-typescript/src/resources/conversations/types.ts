@@ -74,9 +74,24 @@ export interface MessageAttachment {
   url: string;
 }
 
+/** Media to send with a human reply on WhatsApp. */
+export interface OutboundAttachment {
+  type: 'image' | 'audio' | 'video' | 'document';
+  /** Public HTTPS URL of the file. */
+  url: string;
+  caption?: string;
+  filename?: string;
+}
+
 export interface SendMessageBody {
+  /** May be empty when attachments are sent; it then becomes the first file's caption. */
   message: string;
   role?: MessageRole;
+  /**
+   * WhatsApp only, up to 10, with `role: 'assistant'` (a human reply while AI is
+   * paused) inside the 24-hour window.
+   */
+  attachments?: OutboundAttachment[];
 }
 
 export interface ListMessagesQuery {

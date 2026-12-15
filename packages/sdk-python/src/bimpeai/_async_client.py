@@ -24,6 +24,7 @@ from .resources.agents import AsyncAgents
 from .resources.calls import AsyncCalls
 from .resources.conversations import AsyncConversations
 from .resources.phone_numbers import AsyncPhoneNumbers
+from .resources.webhooks import AsyncWebhooks
 from .resources.workflows import AsyncWorkflows
 
 _WRITE_METHODS = frozenset({"POST", "PATCH", "PUT", "DELETE"})
@@ -54,6 +55,7 @@ class AsyncBimpeAI(BaseClient):
         self.conversations = AsyncConversations(self)
         self.calls = AsyncCalls(self)
         self.phone_numbers = AsyncPhoneNumbers(self)
+        self.webhooks = AsyncWebhooks(self)
 
     async def request(self, spec: RequestSpec) -> ApiResponse[Any]:
         url = self.build_url(spec.path)
