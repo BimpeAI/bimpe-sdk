@@ -80,6 +80,7 @@ class BaseClient:
             request_id=response.headers.get("x-request-id") or request_id,
             status=response.status_code,
             headers=response.headers,
+            raw_meta=unwrapped.raw_meta,
         )
 
 

@@ -1,6 +1,8 @@
 export { AgentActions } from './actions';
 export { Agents } from './agents';
-export { AgentChannels } from './channels';
+export { AgentChannels, AgentConnectSessions, AgentWhatsAppChannel } from './channels';
+export { AgentWebhooks } from './webhooks';
+export { AgentWhatsApp, AgentWhatsAppTemplates } from './whatsapp';
 export {
   AgentBimpeaiIntegrations,
   AgentCustomApiIntegrations,
@@ -67,4 +69,30 @@ export type {
   UpdateAgentBody,
   UpdateKnowledgeBaseBody,
   UpdateLiveStatusBody,
+  ConnectSession,
+  ConnectSessionChannel,
+  ConnectSessionWithUrl,
+  ConnectWhatsAppBody,
+  CreateConnectSessionBody,
+  CreateWebhookBody,
+  CreateWhatsAppTemplateBody,
+  ListConnectSessionsQuery,
+  ListWebhookDeliveriesQuery,
+  ListWhatsAppTemplatesQuery,
+  RotatedWebhookEndpoint,
+  SendWhatsAppTemplateBody,
+  SentWhatsAppTemplate,
+  UpdateWebhookBody,
+  UpdateWhatsAppTemplateBody,
+  WebhookDelivery,
+  WebhookEndpoint,
+  WebhookEndpointWithSecret,
+  WebhookTestResult,
+  WhatsAppConnection,
+  WhatsAppHealth,
+  WhatsAppHealthStatus,
+  WhatsAppTemplate,
+  WhatsAppTemplateCategory,
+  WhatsAppTemplateComponent,
+  WhatsAppTemplateSyncResult,
 } from './types';

@@ -320,3 +320,158 @@ def create_phone_number_request_spec(body: dict[str, Any], options: RequestOptio
     return RequestSpec(
         method="POST", path="/phone-numbers/request", body=dict(body), options=options
     )
+
+
+# ---------------------------------------------------------------- webhooks
+
+
+def list_webhooks_spec(agent_id: str) -> RequestSpec:
+    return RequestSpec(method="GET", path=f"/agents/{agent_id}/webhooks")
+
+
+def create_webhook_spec(
+    agent_id: str, body: dict[str, Any], options: RequestOptions
+) -> RequestSpec:
+    return RequestSpec(
+        method="POST", path=f"/agents/{agent_id}/webhooks", body=dict(body), options=options
+    )
+
+
+def update_webhook_spec(agent_id: str, webhook_id: str, body: dict[str, Any]) -> RequestSpec:
+    return RequestSpec(
+        method="PATCH", path=f"/agents/{agent_id}/webhooks/{webhook_id}", body=dict(body)
+    )
+
+
+def delete_webhook_spec(agent_id: str, webhook_id: str) -> RequestSpec:
+    return RequestSpec(method="DELETE", path=f"/agents/{agent_id}/webhooks/{webhook_id}")
+
+
+def rotate_webhook_secret_spec(agent_id: str, webhook_id: str) -> RequestSpec:
+    return RequestSpec(
+        method="POST", path=f"/agents/{agent_id}/webhooks/{webhook_id}/rotate-secret"
+    )
+
+
+def test_webhook_spec(agent_id: str, webhook_id: str) -> RequestSpec:
+    return RequestSpec(method="POST", path=f"/agents/{agent_id}/webhooks/{webhook_id}/test")
+
+
+def list_webhook_deliveries_spec(
+    agent_id: str, webhook_id: str, *, page: int, limit: int | None
+) -> RequestSpec:
+    return RequestSpec(
+        method="GET",
+        path=f"/agents/{agent_id}/webhooks/{webhook_id}/deliveries",
+        query={"page": page, "limit": limit},
+    )
+
+
+def list_webhook_event_types_spec() -> RequestSpec:
+    return RequestSpec(method="GET", path="/webhooks/event-types")
+
+
+# ---------------------------------------------------------------- WhatsApp
+
+
+def connect_whatsapp_spec(
+    agent_id: str, body: dict[str, Any], options: RequestOptions
+) -> RequestSpec:
+    return RequestSpec(
+        method="POST",
+        path=f"/agents/{agent_id}/channels/whatsapp",
+        body=dict(body),
+        options=options,
+    )
+
+
+def whatsapp_health_spec(agent_id: str) -> RequestSpec:
+    return RequestSpec(method="GET", path=f"/agents/{agent_id}/channels/whatsapp/health")
+
+
+def list_whatsapp_templates_spec(
+    agent_id: str, *, status: str | None, sync: bool | None
+) -> RequestSpec:
+    return RequestSpec(
+        method="GET",
+        path=f"/agents/{agent_id}/whatsapp/templates",
+        query={"status": status, "sync": sync},
+    )
+
+
+def create_whatsapp_template_spec(
+    agent_id: str, body: dict[str, Any], options: RequestOptions
+) -> RequestSpec:
+    return RequestSpec(
+        method="POST",
+        path=f"/agents/{agent_id}/whatsapp/templates",
+        body=dict(body),
+        options=options,
+    )
+
+
+def retrieve_whatsapp_template_spec(agent_id: str, template_id: str) -> RequestSpec:
+    return RequestSpec(method="GET", path=f"/agents/{agent_id}/whatsapp/templates/{template_id}")
+
+
+def update_whatsapp_template_spec(
+    agent_id: str, template_id: str, body: dict[str, Any]
+) -> RequestSpec:
+    return RequestSpec(
+        method="PATCH",
+        path=f"/agents/{agent_id}/whatsapp/templates/{template_id}",
+        body=dict(body),
+    )
+
+
+def delete_whatsapp_template_spec(agent_id: str, template_id: str) -> RequestSpec:
+    return RequestSpec(method="DELETE", path=f"/agents/{agent_id}/whatsapp/templates/{template_id}")
+
+
+def sync_whatsapp_templates_spec(agent_id: str) -> RequestSpec:
+    return RequestSpec(method="POST", path=f"/agents/{agent_id}/whatsapp/templates/sync")
+
+
+def send_whatsapp_template_spec(
+    agent_id: str, body: dict[str, Any], options: RequestOptions
+) -> RequestSpec:
+    return RequestSpec(
+        method="POST",
+        path=f"/agents/{agent_id}/messages/template",
+        body=dict(body),
+        options=options,
+    )
+
+
+# ---------------------------------------------------------------- setup links
+
+
+def create_connect_session_spec(
+    agent_id: str, body: dict[str, Any], options: RequestOptions
+) -> RequestSpec:
+    return RequestSpec(
+        method="POST",
+        path=f"/agents/{agent_id}/channels/connect-sessions",
+        body=dict(body),
+        options=options,
+    )
+
+
+def list_connect_sessions_spec(agent_id: str, *, limit: int | None) -> RequestSpec:
+    return RequestSpec(
+        method="GET",
+        path=f"/agents/{agent_id}/channels/connect-sessions",
+        query={"limit": limit},
+    )
+
+
+def retrieve_connect_session_spec(agent_id: str, session_id: str) -> RequestSpec:
+    return RequestSpec(
+        method="GET", path=f"/agents/{agent_id}/channels/connect-sessions/{session_id}"
+    )
+
+
+def revoke_connect_session_spec(agent_id: str, session_id: str) -> RequestSpec:
+    return RequestSpec(
+        method="DELETE", path=f"/agents/{agent_id}/channels/connect-sessions/{session_id}"
+    )

@@ -63,6 +63,21 @@ EXPECTED_ALL = [
     "WorkflowDetail",
     "WorkflowSummary",
     "__version__",
+    "ConnectSession",
+    "ConnectSessionWithUrl",
+    "RotatedWebhookEndpoint",
+    "SentWhatsAppTemplate",
+    "WebhookDelivery",
+    "WebhookEndpoint",
+    "WebhookEndpointWithSecret",
+    "WebhookTestResult",
+    "WhatsAppConnection",
+    "WhatsAppHealth",
+    "WhatsAppTemplate",
+    "WhatsAppTemplateSyncResult",
+    "WebhookEvent",
+    "WebhookEventType",
+    "WebhookSignatureError",
 ]
 
 

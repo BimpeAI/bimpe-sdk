@@ -14,6 +14,8 @@ import type {
   UpdateAgentBody,
   UpdateLiveStatusBody,
 } from './types';
+import { AgentWebhooks } from './webhooks';
+import { AgentWhatsApp } from './whatsapp';
 
 type Client = RequestExecutor;
 
@@ -22,12 +24,16 @@ export class Agents {
   readonly channels: AgentChannels;
   readonly actions: AgentActions;
   readonly knowledgeBases: AgentKnowledgeBases;
+  readonly webhooks: AgentWebhooks;
+  readonly whatsapp: AgentWhatsApp;
 
   constructor(private readonly client: Client) {
     this.integrations = new AgentIntegrations(client);
     this.channels = new AgentChannels(client);
     this.actions = new AgentActions(client);
     this.knowledgeBases = new AgentKnowledgeBases(client);
+    this.webhooks = new AgentWebhooks(client);
+    this.whatsapp = new AgentWhatsApp(client);
   }
 
   list(query: ListQuery = {}): PagePromise<Agent> {

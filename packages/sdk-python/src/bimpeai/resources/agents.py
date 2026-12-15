@@ -72,6 +72,16 @@ from ._specs import (
     update_knowledge_base_spec,
     update_live_status_spec,
 )
+from .agent_extras import (
+    AgentConnectSessions,
+    AgentWebhooks,
+    AgentWhatsApp,
+    AgentWhatsAppChannel,
+    AsyncAgentConnectSessions,
+    AsyncAgentWebhooks,
+    AsyncAgentWhatsApp,
+    AsyncAgentWhatsAppChannel,
+)
 
 
 class Agents:
@@ -81,6 +91,8 @@ class Agents:
         self.channels = _AgentChannels(client)
         self.actions = _AgentActions(client)
         self.knowledge_bases = _AgentKnowledgeBases(client)
+        self.webhooks = AgentWebhooks(client)
+        self.whatsapp = AgentWhatsApp(client)
 
     def list(
         self,
@@ -353,6 +365,8 @@ class _AgentIntegrations:
 class _AgentChannels:
     def __init__(self, client: SyncTransport) -> None:
         self._client = client
+        self.whatsapp = AgentWhatsAppChannel(client)
+        self.connect_sessions = AgentConnectSessions(client)
 
     def list(self, agent_id: str) -> list[AgentChannel]:
         resp = self._client.request(list_agent_subresource_spec(agent_id, "channels"))
@@ -450,6 +464,8 @@ class AsyncAgents:
         self.channels = _AsyncAgentChannels(client)
         self.actions = _AsyncAgentActions(client)
         self.knowledge_bases = _AsyncAgentKnowledgeBases(client)
+        self.webhooks = AsyncAgentWebhooks(client)
+        self.whatsapp = AsyncAgentWhatsApp(client)
 
     async def list(
         self,
@@ -727,6 +743,8 @@ class _AsyncAgentIntegrations:
 class _AsyncAgentChannels:
     def __init__(self, client: AsyncTransport) -> None:
         self._client = client
+        self.whatsapp = AsyncAgentWhatsAppChannel(client)
+        self.connect_sessions = AsyncAgentConnectSessions(client)
 
     async def list(self, agent_id: str) -> list[AgentChannel]:
         items = await _alist_sub(self._client, agent_id, "channels")

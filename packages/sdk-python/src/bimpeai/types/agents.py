@@ -281,6 +281,7 @@ class CustomApiConfig(_Model):
     name: str
     base_url: str | None = None
     auth_type: str
+    forward_context: bool | None = None
 
 
 class CustomApiIntegration(_Model):
@@ -293,6 +294,7 @@ class McpServerConfig(_Model):
     server_url: str
     transport: McpServerTransport
     auth_type: str
+    forward_context: bool | None = None
 
 
 class McpServerIntegration(_Model):
@@ -348,6 +350,7 @@ class CustomApiConfigureBody(TypedDict):
     auth_type: NotRequired[IntegrationAuthType]
     auth_config: NotRequired[IntegrationAuthConfig]
     test_endpoint: NotRequired[str]
+    forward_context: NotRequired[bool]
 
 
 class ParameterDefinition(TypedDict):
@@ -382,9 +385,219 @@ class McpServerConfigureBody(TypedDict):
     transport: NotRequired[McpServerTransport]
     auth_type: NotRequired[IntegrationAuthType]
     auth_config: NotRequired[IntegrationAuthConfig]
+    forward_context: NotRequired[bool]
 
 
 class PipedreamConfigureBody(TypedDict):
     app_slug: str
     app_name: NotRequired[str]
     app_icon: NotRequired[str]
+
+
+# ---------------------------------------------------------------- Webhook endpoints
+
+
+class WebhookEndpoint(_Model):
+    id: str
+    agent_id: str
+    name: str
+    url: str
+    secret_last4: str
+    events: list[str]
+    is_active: bool
+    created_at: str
+    updated_at: str
+
+
+class WebhookEndpointWithSecret(WebhookEndpoint):
+    secret: str
+
+
+class RotatedWebhookEndpoint(WebhookEndpointWithSecret):
+    previous_secret_expires_at: str
+
+
+class WebhookTestResult(_Model):
+    event_id: str
+
+
+class WebhookDeliveryEvent(_Model):
+    id: str
+    type: str
+    created_at: str
+
+
+class WebhookDelivery(_Model):
+    id: str
+    status: str
+    attempt: int
+    http_status: int | None = None
+    error_message: str | None = None
+    created_at: str
+    completed_at: str | None = None
+    event: WebhookDeliveryEvent
+
+
+class CreateWebhookBody(TypedDict):
+    name: str
+    url: str
+    events: list[str]
+
+
+class UpdateWebhookBody(TypedDict, total=False):
+    name: str
+    url: str
+    events: list[str]
+    is_active: bool
+
+
+# ---------------------------------------------------------------- WhatsApp number
+
+
+class ConnectWhatsAppBody(TypedDict):
+    token: str
+    phone_no_id: str
+    waba_id: str
+
+
+class WhatsAppConnection(_Model):
+    id: str
+    channel_type: str
+    channel_status: str
+    is_connected: bool
+    created_at: str
+    updated_at: str
+
+
+WhatsAppHealthStatus = Literal["connected", "pending", "restricted", "disconnected"]
+
+
+class WhatsAppHealth(_Model):
+    channel_id: str
+    status: str
+    is_connected: bool
+    channel_status: str
+    phone_number_id: str | None = None
+    waba_id: str | None = None
+    display_phone_number: str | None = None
+    verified_name: str | None = None
+    meta_status: str | None = None
+    quality_rating: str | None = None
+    messaging_limit_tier: str | None = None
+    name_status: str | None = None
+    throughput: str | None = None
+    meta_error: str | None = None
+    checked_at: str
+
+
+# ---------------------------------------------------------------- WhatsApp templates
+
+WhatsAppTemplateCategory = Literal[
+    "utility", "marketing", "authentication", "UTILITY", "MARKETING", "AUTHENTICATION"
+]
+
+
+class WhatsAppTemplateComponent(TypedDict):
+    type: str
+    format: NotRequired[str]
+    text: NotRequired[str]
+    example: NotRequired[dict[str, Any]]
+    buttons: NotRequired[list[dict[str, Any]]]
+
+
+class WhatsAppTemplate(_Model):
+    id: str
+    agent_id: str
+    channel_id: str
+    meta_template_id: str | None = None
+    name: str
+    language: str
+    category: str
+    status: str
+    rejected_reason: str | None = None
+    quality_score: str | None = None
+    components: Any = None
+    last_synced_at: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class WhatsAppTemplateSyncResult(_Model):
+    synced: int
+    removed: int
+
+
+class CreateWhatsAppTemplateBody(TypedDict):
+    name: str
+    language: str
+    category: WhatsAppTemplateCategory
+    components: list[WhatsAppTemplateComponent]
+    allow_category_change: NotRequired[bool]
+
+
+class UpdateWhatsAppTemplateBody(TypedDict, total=False):
+    components: list[WhatsAppTemplateComponent]
+    category: WhatsAppTemplateCategory
+
+
+class TemplateHeaderMedia(TypedDict):
+    type: Literal["image", "video", "document"]
+    url: str
+    filename: NotRequired[str]
+
+
+class TemplateButtonVariable(TypedDict):
+    index: int
+    value: str
+
+
+class SendWhatsAppTemplateBody(TypedDict):
+    to: str
+    template_name: str
+    language: str
+    variables: NotRequired[list[str]]
+    header_variables: NotRequired[list[str]]
+    header_media: NotRequired[TemplateHeaderMedia]
+    button_url_variables: NotRequired[list[TemplateButtonVariable]]
+    components: NotRequired[list[Any]]
+    customer_name: NotRequired[str]
+
+
+class SentWhatsAppTemplate(_Model):
+    conversation_id: str
+    message_id: str
+    channel_message_id: str | None = None
+    status: str | None = None
+    message: str
+    created_at: str
+
+
+# ---------------------------------------------------------------- Setup links
+
+ConnectSessionChannel = Literal["whatsapp", "instagram", "messenger"]
+
+
+class CreateConnectSessionBody(TypedDict, total=False):
+    channels: list[ConnectSessionChannel]
+    return_url: str
+    reference: str
+    expires_in_minutes: int
+
+
+class ConnectSession(_Model):
+    id: str
+    agent_id: str
+    status: str
+    channels: list[str]
+    connected: dict[str, Any] = {}
+    reference: str | None = None
+    return_url: str | None = None
+    expires_at: str
+    last_opened_at: str | None = None
+    completed_at: str | None = None
+    revoked_at: str | None = None
+    created_at: str
+
+
+class ConnectSessionWithUrl(ConnectSession):
+    url: str

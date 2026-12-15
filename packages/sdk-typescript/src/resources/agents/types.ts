@@ -260,6 +260,8 @@ export interface CustomApiConfig {
   readonly name: string;
   readonly base_url?: string;
   readonly auth_type: string;
+  /** Whether tool calls carry the X-Bimpe-* conversation headers. */
+  readonly forward_context?: boolean;
 }
 
 export interface CustomApiIntegration {
@@ -274,6 +276,11 @@ export interface CustomApiConfigureBody {
   auth_type?: IntegrationAuthType;
   auth_config?: IntegrationAuthConfig;
   test_endpoint?: string;
+  /**
+   * Send X-Bimpe-Agent-Id, X-Bimpe-Conversation-Id, X-Bimpe-Channel-User-Id and
+   * X-Bimpe-Channel-Type with every tool call. Off by default.
+   */
+  forward_context?: boolean;
 }
 
 export type ParameterType = 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object';
@@ -319,6 +326,8 @@ export interface McpServerConfig {
   readonly server_url: string;
   readonly transport: McpServerTransport;
   readonly auth_type: string;
+  /** Whether tool calls carry the X-Bimpe-* conversation headers. */
+  readonly forward_context?: boolean;
 }
 
 export interface McpServerIntegration {
@@ -332,6 +341,11 @@ export interface McpServerConfigureBody {
   transport?: McpServerTransport;
   auth_type?: IntegrationAuthType;
   auth_config?: IntegrationAuthConfig;
+  /**
+   * Send X-Bimpe-Agent-Id, X-Bimpe-Conversation-Id, X-Bimpe-Channel-User-Id and
+   * X-Bimpe-Channel-Type with every tool call. Off by default.
+   */
+  forward_context?: boolean;
 }
 
 export interface McpServerTestResult {
@@ -365,4 +379,231 @@ export interface PipedreamIntegration {
   readonly id: string;
   readonly channel_type: string;
   readonly config: PipedreamIntegrationConfig;
+}
+
+// ---------------------------------------------------------------- Webhook endpoints
+
+export interface WebhookEndpoint {
+  readonly id: string;
+  readonly agent_id: string;
+  readonly name: string;
+  readonly url: string;
+  /** Last four characters of the signing secret. */
+  readonly secret_last4: string;
+  readonly events: readonly string[];
+  readonly is_active: boolean;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+export interface WebhookEndpointWithSecret extends WebhookEndpoint {
+  /** The full signing secret. Returned only when an endpoint is created or its secret rotated. */
+  readonly secret: string;
+}
+
+export interface RotatedWebhookEndpoint extends WebhookEndpointWithSecret {
+  /** Until this time requests are signed with both the new and the previous secret. */
+  readonly previous_secret_expires_at: string;
+}
+
+export interface CreateWebhookBody {
+  name: string;
+  /** HTTPS URL that receives the events. */
+  url: string;
+  /** Event types to receive; see `webhooks.eventTypes()`. */
+  events: string[];
+}
+
+export interface UpdateWebhookBody {
+  name?: string;
+  url?: string;
+  events?: string[];
+  is_active?: boolean;
+}
+
+export interface WebhookTestResult {
+  readonly event_id: string;
+}
+
+export interface WebhookDelivery {
+  readonly id: string;
+  readonly status: string;
+  readonly attempt: number;
+  readonly http_status: number | null;
+  readonly error_message: string | null;
+  readonly created_at: string;
+  readonly completed_at: string | null;
+  readonly event: { readonly id: string; readonly type: string; readonly created_at: string };
+}
+
+export interface ListWebhookDeliveriesQuery {
+  page?: number;
+  /** 1 to 100, default 20. */
+  limit?: number;
+}
+
+// ---------------------------------------------------------------- WhatsApp number
+
+export interface ConnectWhatsAppBody {
+  /** Access token from Meta (for example from Embedded Signup). */
+  token: string;
+  phone_no_id: string;
+  waba_id: string;
+}
+
+export interface WhatsAppConnection {
+  readonly id: string;
+  readonly channel_type: string;
+  readonly channel_status: string;
+  readonly is_connected: boolean;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+export type WhatsAppHealthStatus = 'connected' | 'pending' | 'restricted' | 'disconnected';
+
+export interface WhatsAppHealth {
+  readonly channel_id: string;
+  readonly status: WhatsAppHealthStatus;
+  readonly is_connected: boolean;
+  readonly channel_status: string;
+  readonly phone_number_id: string | null;
+  readonly waba_id: string | null;
+  readonly display_phone_number: string | null;
+  readonly verified_name: string | null;
+  readonly meta_status: string | null;
+  /** GREEN, YELLOW or RED. */
+  readonly quality_rating: string | null;
+  readonly messaging_limit_tier: string | null;
+  readonly name_status: string | null;
+  readonly throughput: string | null;
+  readonly meta_error: string | null;
+  readonly checked_at: string;
+}
+
+// ---------------------------------------------------------------- WhatsApp templates
+
+export type WhatsAppTemplateCategory =
+  | 'utility'
+  | 'marketing'
+  | 'authentication'
+  | 'UTILITY'
+  | 'MARKETING'
+  | 'AUTHENTICATION';
+
+export interface WhatsAppTemplateComponent {
+  /** HEADER, BODY, FOOTER or BUTTONS. */
+  type: string;
+  format?: string;
+  text?: string;
+  /** Examples Meta requires, e.g. `{ body_text: [["Awa", "10:00"]] }`. */
+  example?: Record<string, unknown>;
+  buttons?: Array<Record<string, unknown>>;
+}
+
+export interface WhatsAppTemplate {
+  readonly id: string;
+  readonly agent_id: string;
+  readonly channel_id: string;
+  readonly meta_template_id: string | null;
+  readonly name: string;
+  readonly language: string;
+  readonly category: string;
+  /** pending, approved, rejected, paused or disabled. */
+  readonly status: string;
+  readonly rejected_reason: string | null;
+  readonly quality_score: string | null;
+  readonly components: unknown;
+  readonly last_synced_at: string | null;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+export interface ListWhatsAppTemplatesQuery {
+  status?: string;
+  /** Pull the latest from Meta before listing. */
+  sync?: boolean;
+}
+
+export interface CreateWhatsAppTemplateBody {
+  /** Lowercase letters, digits and underscores. */
+  name: string;
+  language: string;
+  category: WhatsAppTemplateCategory;
+  components: WhatsAppTemplateComponent[];
+  allow_category_change?: boolean;
+}
+
+export interface UpdateWhatsAppTemplateBody {
+  components?: WhatsAppTemplateComponent[];
+  category?: WhatsAppTemplateCategory;
+}
+
+export interface WhatsAppTemplateSyncResult {
+  readonly synced: number;
+  readonly removed: number;
+}
+
+export interface SendWhatsAppTemplateBody {
+  /** Customer phone number in international format. */
+  to: string;
+  template_name: string;
+  language: string;
+  /** Values for the body placeholders, in order. */
+  variables?: string[];
+  header_variables?: string[];
+  header_media?: { type: 'image' | 'video' | 'document'; url: string; filename?: string };
+  button_url_variables?: Array<{ index: number; value: string }>;
+  /** Raw Meta components, for anything the fields above do not cover. */
+  components?: unknown[];
+  customer_name?: string;
+}
+
+export interface SentWhatsAppTemplate {
+  readonly conversation_id: string;
+  readonly message_id: string;
+  readonly channel_message_id: string | null;
+  readonly status: string | null;
+  readonly message: string;
+  readonly created_at: string;
+}
+
+// ---------------------------------------------------------------- Setup links
+
+export type ConnectSessionChannel = 'whatsapp' | 'instagram' | 'messenger';
+
+export interface CreateConnectSessionBody {
+  /** Channels the link offers. Defaults to all three. */
+  channels?: ConnectSessionChannel[];
+  /** Must be https. Bimpe adds `session` and `status` query parameters. */
+  return_url?: string;
+  /** Your own id for this link, echoed in `channel.connected` events. */
+  reference?: string;
+  /** 15 to 10080 (7 days). Default 1440 (24 hours). */
+  expires_in_minutes?: number;
+}
+
+export interface ConnectSession {
+  readonly id: string;
+  readonly agent_id: string;
+  readonly status: 'pending' | 'completed' | 'revoked' | 'expired';
+  readonly channels: readonly ConnectSessionChannel[];
+  readonly connected: Readonly<Partial<Record<ConnectSessionChannel, Record<string, unknown>>>>;
+  readonly reference: string | null;
+  readonly return_url: string | null;
+  readonly expires_at: string;
+  readonly last_opened_at: string | null;
+  readonly completed_at: string | null;
+  readonly revoked_at: string | null;
+  readonly created_at: string;
+}
+
+export interface ConnectSessionWithUrl extends ConnectSession {
+  /** The link to send the customer. Returned only once. */
+  readonly url: string;
+}
+
+export interface ListConnectSessionsQuery {
+  /** 1 to 100, default 20. */
+  limit?: number;
 }

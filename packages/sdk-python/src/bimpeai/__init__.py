@@ -31,6 +31,8 @@ from .types.agents import (
     AgentTestCode,
     BimpeaiIntegration,
     BulkActionUpdate,
+    ConnectSession,
+    ConnectSessionWithUrl,
     CustomApiIntegration,
     DeploymentChannels,
     IntegrationSummary,
@@ -42,7 +44,17 @@ from .types.agents import (
     McpServerTestResult,
     OnboardingUrl,
     PipedreamIntegration,
+    RotatedWebhookEndpoint,
     Rule,
+    SentWhatsAppTemplate,
+    WebhookDelivery,
+    WebhookEndpoint,
+    WebhookEndpointWithSecret,
+    WebhookTestResult,
+    WhatsAppConnection,
+    WhatsAppHealth,
+    WhatsAppTemplate,
+    WhatsAppTemplateSyncResult,
 )
 from .types.calls import Call, CallDetail, MakeCallResult
 from .types.conversations import (
@@ -54,7 +66,9 @@ from .types.conversations import (
     StreamTicket,
 )
 from .types.phone_numbers import PhoneNumber, PhoneNumberDetail, PhoneNumberRequest
+from .types.webhooks import WebhookEvent, WebhookEventType
 from .types.workflows import Workflow, WorkflowDetail, WorkflowSummary
+from .webhooks import WebhookSignatureError
 
 __all__ = [
     "Agent",
@@ -116,4 +130,19 @@ __all__ = [
     "WorkflowDetail",
     "WorkflowSummary",
     "__version__",
+    "ConnectSession",
+    "ConnectSessionWithUrl",
+    "RotatedWebhookEndpoint",
+    "SentWhatsAppTemplate",
+    "WebhookDelivery",
+    "WebhookEndpoint",
+    "WebhookEndpointWithSecret",
+    "WebhookTestResult",
+    "WhatsAppConnection",
+    "WhatsAppHealth",
+    "WhatsAppTemplate",
+    "WhatsAppTemplateSyncResult",
+    "WebhookEvent",
+    "WebhookEventType",
+    "WebhookSignatureError",
 ]
